@@ -81,11 +81,11 @@ void main(void) {
             }
             // Check if buffer matches data
             if (buffer[0] == data[0] && buffer[1] == data[1] && buffer[2] == data[2]) {
-                //trigger_led();
-                GPIObits.GP2 = 1;
+                trigger_led();
+                //GPIObits.GP2 = 1;
             }
             else{
-                GPIObits.GP2 = 0;
+                //GPIObits.GP2 = 0;
             }
         }
         // If not a valid preamble, continue looping

@@ -43,8 +43,8 @@ volatile uint32_t ms_counter;
 uint8_t state; // 0: IDLE (can trigger), 1: LED OFF (1s), 2: REFRACTORY (2s)
 uint32_t start_time;
 
-#define INITIAL_LED_STATE 0
-#define TRIGGERED_LED_STATE 1
+#define INITIAL_LED_STATE 1
+#define TRIGGERED_LED_STATE 0
 #define TRIGGER_DURATION 2000
 #define LED_DURATION 500
 // Comment a function and leverage automatic documentation with slash star star
