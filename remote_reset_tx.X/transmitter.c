@@ -18,6 +18,12 @@
 // it helps troubleshoot if last is a zero
 const uint8_t data[3] = {0x9f, 0x26, 0xd2};
 
+// Define pins
+#define KEY_PIN       0  // GP0 for keypress input (active low)
+#define DATA_PIN      1  // GP1 for data output to radio
+#define RADIO_PWR_PIN 2  // GP2 for radio power control
+#define LED_PIN       4  // GP4 for LED output
+
 void send_bit(uint8_t bit) {
     GPIObits.GP1 = bit;
     __delay_us(SUB_BIT_DELAY_US);
@@ -40,16 +46,47 @@ void send_manchester_byte(uint8_t byte) {
 }
 
 void main(void) {
-    ANSEL = 0; // Digital I/O
-    CMCON = 0x07; // Comparator off
-    TRISIO = 0x3D; // GP1 as output (0), others as input (1)
-    GPIO = 0; // Clear outputs
+    ANSEL = 0;      // Digital I/O
+    CMCON = 0x07;   // Comparator off
+    TRISIO = 0x29;  // GP0 in, GP1 out (data), GP2 out (radio pwr), GP3 in, GP4 out (LED), GP5 in
+    GPIO = 0;       // Clear outputs
+
+    // Enable weak pull-ups (GPPU = 0)
+    OPTION_REG &= 0x7F;
+
+    // Set up interrupt-on-change for key pin (GP0)
+    IOC = (1 << KEY_PIN);  // Enable IOC for GP0
+    GPIF = 0;              // Clear GPIO interrupt flag
+    GPIE = 1;              // Enable GPIO interrupt
+    GIE = 1;               // Enable global interrupts
 
     while (1) {
-        for (int d = 0; d < 3; d++) {
-            send_manchester_byte(data[d]);
+        // Clear flag before sleep to avoid immediate wake if flag was set
+        GPIF = 0;
+        SLEEP();  // Enter sleep mode, wake on keypress (GPIO change)
+
+        // Clear interrupt flag after wake
+        GPIF = 0;
+
+        // Power up radio
+        GPIO |= (1 << RADIO_PWR_PIN);
+
+        // Turn on LED
+        GPIO |= (1 << LED_PIN);
+
+        // Transmit repeatedly for approximately 1 second (~20 iterations)
+        for (int repeat = 0; repeat < 20; repeat++) {
+            for (int d = 0; d < 3; d++) {
+                send_manchester_byte(data[d]);
+            }
+            GPIObits.GP1 = 0;
+            __delay_us(PREAMBLE_DURATION_US);
         }
-        GPIObits.GP1 = 0;
-        __delay_us(PREAMBLE_DURATION_US);
+
+        // Power down radio
+        GPIO &= ~(1 << RADIO_PWR_PIN);
+
+        // Turn off LED
+        GPIO &= ~(1 << LED_PIN);
     }
 }
