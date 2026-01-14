@@ -68,7 +68,10 @@ void main(void) {
         // Clear interrupt flag after wake
         GPIF = 0;
 
-        // Power up radio
+        // Set DATA_PIN as output before powering up
+        TRISIO &= ~(1 << DATA_PIN);
+
+        // Power up radio (set GP2 high to turn on MOSFET)
         GPIO |= (1 << RADIO_PWR_PIN);
 
         // Turn on LED
@@ -83,10 +86,14 @@ void main(void) {
             __delay_us(PREAMBLE_DURATION_US);
         }
 
-        // Power down radio
+        // Power down radio (set GP2 low to turn off MOSFET)
         GPIO &= ~(1 << RADIO_PWR_PIN);
 
         // Turn off LED
         GPIO &= ~(1 << LED_PIN);
+
+        // Tristate DATA_PIN to prevent parasitic paths
+        GPIObits.GP1 = 0;  // Ensure low before tristate
+        TRISIO |= (1 << DATA_PIN);
     }
 }

@@ -54,7 +54,7 @@ void main(void) {
     CMCON = 0x07; // Comparator off
     ADCON0 = 0; // ADC off
     TRISIO = 0x10; // GP4 as input (1), others as output (0)
-    GPIO = 0; // Clear outputs
+    //GPIO = 0; // Clear outputs
     GPIObits.GP2 = INITIAL_LED_STATE;
 
     // Timer1 setup for 1ms interrupts
