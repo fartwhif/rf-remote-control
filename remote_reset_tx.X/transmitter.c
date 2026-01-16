@@ -3,10 +3,10 @@
 
 // Configuration bits
 #pragma config FOSC = INTRCIO   // Internal oscillator
-#pragma config WDTE = OFF       // Watchdog Timer disabled
+#pragma config WDTE = ON        // Watchdog Timer enabled
 #pragma config PWRTE = OFF      // Power-up Timer disabled
 #pragma config MCLRE = OFF      // GP3/MCLR pin as input
-#pragma config BOREN = OFF      // Brown-out Detect disabled
+#pragma config BOREN = ON       // Brown-out Detect enabled
 #pragma config CP = OFF         // Code Protection disabled
 #pragma config CPD = OFF        // Data Code Protection disabled
 
@@ -68,6 +68,9 @@ void main(void) {
         // Clear interrupt flag after wake
         GPIF = 0;
 
+        __delay_ms(20);  // Debounce
+        if (GPIObits.GP0 == 1) { continue; }  // Skip if key released
+
         // Set DATA_PIN as output before powering up
         TRISIO &= ~(1 << DATA_PIN);
 
@@ -76,6 +79,8 @@ void main(void) {
 
         // Turn on LED
         GPIO |= (1 << LED_PIN);
+
+        CLRWDT();  // Clear WDT
 
         // Transmit repeatedly for approximately 1 second (~20 iterations)
         for (int repeat = 0; repeat < 20; repeat++) {
